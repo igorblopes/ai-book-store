@@ -1,0 +1,16 @@
+# Java / Maven
+ai-chat-backend/target/
+*.class
+*.log
+!ai-chat-backend/.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Segredos
+.env
+*.env
+!.env.example

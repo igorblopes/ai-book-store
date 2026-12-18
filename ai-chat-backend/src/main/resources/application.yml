@@ -1,0 +1,34 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ai-book-store
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:missing-api-key}
+      chat:
+        model: ${OPENAI_MODEL:gpt-5.4-mini}
+
+server:
+  port: ${PORT:8080}
+
+bookstore:
+  ai:
+    system-prompt: classpath:prompts/system/bookstore-assistant.md
+    skills-location: classpath*:prompts/skills/*/SKILL.md
+    memory-window: 20
+  guardrails:
+    enabled: true
+    max-input-chars: 2000
+    canary-token: ${GUARDRAIL_CANARY:BKS-7f3a9c2e-canary}
+    blocked-terms: []
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: INFO
