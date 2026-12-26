@@ -7,7 +7,9 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY:missing-api-key}
       chat:
-        model: ${OPENAI_MODEL:gpt-5.4-mini}
+        model: ${OPENAI_MODEL:gpt-6-luna}
+        # gpt-6-luna so aceita tools no Chat Completions com reasoning_effort "none"
+        reasoning-effort: none
 
 server:
   port: ${PORT:8080}

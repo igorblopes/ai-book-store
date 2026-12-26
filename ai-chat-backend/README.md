@@ -258,7 +258,8 @@ Eventos SSE de `/api/chat/stream`, todos com payload `{ "conversationId": "...",
 | Propriedade | Variável | Padrão |
 |---|---|---|
 | `spring.ai.openai.api-key` | `OPENAI_API_KEY` | (obrigatória para o chat; vazia no `.env.example`) |
-| `spring.ai.openai.chat.model` | `OPENAI_MODEL` | `gpt-5.4-mini` |
+| `spring.ai.openai.chat.model` | `OPENAI_MODEL` | `gpt-6-luna` |
+| `spring.ai.openai.chat.reasoning-effort` | | `none` (exigido pelo `gpt-6-luna` para usar tools no Chat Completions) |
 | `bookstore.ai.system-prompt` | | `classpath:prompts/system/bookstore-assistant.md` |
 | `bookstore.ai.skills-location` | | `classpath*:prompts/skills/*/SKILL.md` |
 | `bookstore.ai.memory-window` | | `20` (mensagens enviadas de volta ao modelo) |
