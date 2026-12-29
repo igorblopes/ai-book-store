@@ -185,9 +185,7 @@ flowchart TD
     D -- ok --> B{BlockedTerms}
     B -- termo proibido --> X
     B -- ok --> LLM[Memória + OpenAI]
-    LLM --> O{SystemPromptLeak<br/>canary token}
-    O -- vazou --> CUT[Corta a resposta]
-    O -- ok --> OUT[Resposta ao cliente]
+    LLM --> OUT[Resposta ao cliente]
     X --> OUT
 ```
 
@@ -197,7 +195,6 @@ flowchart TD
 | `PromptInjectionGuardrail` | entrada | bloqueia padrões de injection e jailbreak (PT/EN) |
 | `SensitiveDataGuardrail` | entrada | bloqueia número de cartão (Luhn); mascara CPF e e-mail |
 | `BlockedTermsGuardrail` | entrada | bloqueia termos configuráveis |
-| `SystemPromptLeakGuardrail` | saída | interrompe a resposta, inclusive no streaming, se o canary token vazar |
 
 Uma entrada bloqueada não chega à OpenAI nem é gravada na memória.
 
@@ -265,7 +262,6 @@ Eventos SSE de `/api/chat/stream`, todos com payload `{ "conversationId": "...",
 | `bookstore.ai.memory-window` | | `20` (mensagens enviadas de volta ao modelo) |
 | `bookstore.guardrails.enabled` | | `true` |
 | `bookstore.guardrails.max-input-chars` | | `2000` |
-| `bookstore.guardrails.canary-token` | `GUARDRAIL_CANARY` | defina um valor aleatório por ambiente |
 | `bookstore.guardrails.blocked-terms` | | `[]` |
 | `server.port` | `PORT` | `8080` |
 
@@ -295,16 +291,16 @@ Situação em 17/12/2026: escopo reduzido a chat, agent e skills, e projeto audi
 | Prompts em português, em `src/main/resources/prompts/` | ✅ exceto descrições de `@Tool`, que o Java exige como constantes |
 | Nenhum dado de livros fora dos prompts | ✅ |
 | Comentários mínimos | ✅ nenhum comentário no código |
-| JUnit + cobertura ≥ 90% (linhas e branches) | ✅ 83 testes, 99,7% de linhas, 92,1% de branches |
+| JUnit + cobertura ≥ 90% (linhas e branches) | ✅ 80 testes, 100% de linhas, 93,9% de branches |
 | README como fonte principal, com diagramas | ✅ |
 
 ```mermaid
 pie showData
-    title Testes por camada (83)
-    "Domain" : 27
+    title Testes por camada (80)
+    "Domain" : 26
     "Application" : 5
     "Adapters de entrada (web)" : 11
-    "Adapters de saída (IA, skills e memória)" : 29
+    "Adapters de saída (IA, skills e memória)" : 27
     "Integração (contexto, memória e OpenAPI)" : 11
 ```
 
@@ -313,7 +309,7 @@ pie showData
 - Chat com o Livreiro em streaming (SSE) e em resposta completa, com memória por conversa (Session Memory em RAM, janela configurável).
 - 3 skills carregadas sob demanda pela tool `loadSkill`.
 - Consulta das conversas da memória por `conversationId` e documentação Swagger/OpenAPI.
-- 5 guardrails de entrada e saída, incluindo corte do streaming em caso de vazamento do system prompt.
+- 4 guardrails de entrada, executados antes da memória e do modelo.
 
 ### Limitações conhecidas
 

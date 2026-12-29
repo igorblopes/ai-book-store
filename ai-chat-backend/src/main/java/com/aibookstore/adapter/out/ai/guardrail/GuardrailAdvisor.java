@@ -1,7 +1,6 @@
 package com.aibookstore.adapter.out.ai.guardrail;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.aibookstore.domain.guardrail.GuardrailChain;
 import com.aibookstore.domain.guardrail.GuardrailResult;
@@ -24,7 +23,6 @@ public class GuardrailAdvisor implements CallAdvisor, StreamAdvisor {
 
     public static final String BLOCKED_BY_CONTEXT_KEY = "guardrail.blockedBy";
     public static final int ORDER = Ordered.HIGHEST_PRECEDENCE + 100;
-    private static final String OUTPUT_GUARDRAIL = "output";
 
     private static final Logger log = LoggerFactory.getLogger(GuardrailAdvisor.class);
 
@@ -43,12 +41,7 @@ public class GuardrailAdvisor implements CallAdvisor, StreamAdvisor {
         }
         return switch (evaluateInput(request)) {
             case GuardrailResult.Blocked blocked -> refusal(request, blocked.userMessage(), blocked.guardrail());
-            case GuardrailResult.Allowed allowed -> {
-                ChatClientResponse response = chain.nextCall(withUserText(request, allowed.text()));
-                yield findOutputViolation(textOf(response))
-                        .map(message -> refusal(request, message, OUTPUT_GUARDRAIL))
-                        .orElse(response);
-            }
+            case GuardrailResult.Allowed allowed -> chain.nextCall(withUserText(request, allowed.text()));
         };
     }
 
@@ -60,20 +53,7 @@ public class GuardrailAdvisor implements CallAdvisor, StreamAdvisor {
         return switch (evaluateInput(request)) {
             case GuardrailResult.Blocked blocked ->
                     Flux.just(refusal(request, blocked.userMessage(), blocked.guardrail()));
-            case GuardrailResult.Allowed allowed -> Flux.defer(() -> {
-                StringBuilder accumulatedOutput = new StringBuilder();
-                return chain.nextStream(withUserText(request, allowed.text()))
-                        .handle((chunk, sink) -> {
-                            accumulatedOutput.append(textOf(chunk));
-                            Optional<String> violation = findOutputViolation(accumulatedOutput.toString());
-                            if (violation.isPresent()) {
-                                sink.next(refusal(request, "\n\n" + violation.get(), OUTPUT_GUARDRAIL));
-                                sink.complete();
-                            } else {
-                                sink.next(chunk);
-                            }
-                        });
-            });
+            case GuardrailResult.Allowed allowed -> chain.nextStream(withUserText(request, allowed.text()));
         };
     }
 
@@ -84,12 +64,6 @@ public class GuardrailAdvisor implements CallAdvisor, StreamAdvisor {
             log.warn("Input blocked by {}: {}", blocked.guardrail(), blocked.reason());
         }
         return result;
-    }
-
-    private Optional<String> findOutputViolation(String output) {
-        Optional<String> violation = guardrailChain.findOutputViolation(output);
-        violation.ifPresent(message -> log.warn("Output guardrail triggered"));
-        return violation;
     }
 
     private static ChatClientRequest withUserText(ChatClientRequest request, String text) {
@@ -108,14 +82,6 @@ public class GuardrailAdvisor implements CallAdvisor, StreamAdvisor {
                 .context(request.context())
                 .context(BLOCKED_BY_CONTEXT_KEY, blockedBy)
                 .build();
-    }
-
-    private static String textOf(ChatClientResponse response) {
-        if (response.chatResponse() == null || response.chatResponse().getResult() == null) {
-            return "";
-        }
-        String text = response.chatResponse().getResult().getOutput().getText();
-        return text == null ? "" : text;
     }
 
     @Override

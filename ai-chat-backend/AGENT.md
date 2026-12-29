@@ -102,7 +102,7 @@ com.aibookstore
 ## 5. Guardrails
 
 - Guardrails são regras de domínio (`domain/guardrail`), puras e testáveis sem Spring.
-- `InputGuardrail` bloqueia ou sanitiza a entrada; `OutputGuardrail` inspeciona a saída acumulada (inclusive em streaming).
+- `InputGuardrail` bloqueia ou sanitiza a entrada. A saída não passa por guardrail: a resposta é entregue em streaming.
 - O `GuardrailAdvisor` (adapter) roda **antes** da memória e do modelo: entrada bloqueada não chega ao provedor nem é persistida.
 - Todo guardrail novo precisa de testes com casos que bloqueiam **e** casos legítimos que passam.
 

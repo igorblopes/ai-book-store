@@ -9,6 +9,5 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record GuardrailProperties(
         @DefaultValue("true") boolean enabled,
         @DefaultValue("2000") int maxInputChars,
-        @DefaultValue List<String> blockedTerms,
-        @DefaultValue("BKS-CANARY-0000") String canaryToken) {
+        @DefaultValue List<String> blockedTerms) {
 }

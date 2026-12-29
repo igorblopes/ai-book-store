@@ -18,26 +18,26 @@ class SystemPromptFactoryTest {
 
     @Test
     void shouldReplacePlaceholders() {
-        var template = new ByteArrayResource("Token: CANARY_TOKEN\nSkills:\nSKILLS_CATALOG".getBytes(StandardCharsets.UTF_8));
-        assertThat(SystemPromptFactory.create(template, skills, "XYZ"))
-                .isEqualTo("Token: XYZ\nSkills:\n- a: faz a\n- b: faz b");
+        var template = new ByteArrayResource("Skills:\nSKILLS_CATALOG".getBytes(StandardCharsets.UTF_8));
+        assertThat(SystemPromptFactory.create(template, skills))
+                .isEqualTo("Skills:\n- a: faz a\n- b: faz b");
     }
 
     @Test
     void shouldBuildSystemPromptFromPromptsFolder() {
-        String prompt = SystemPromptFactory.create(new ClassPathResource("prompts/system/bookstore-assistant.md"), skills, "XYZ");
-        assertThat(prompt).contains("Livreiro", "XYZ", "- a: faz a").doesNotContain("CANARY_TOKEN", "SKILLS_CATALOG");
+        String prompt = SystemPromptFactory.create(new ClassPathResource("prompts/system/bookstore-assistant.md"), skills);
+        assertThat(prompt).contains("Livreiro", "- a: faz a").doesNotContain("SKILLS_CATALOG");
     }
 
     @Test
     void shouldOnlyAllowBooksReturnedByToolsAndRefuseWhenNoToolApplies() {
-        String prompt = SystemPromptFactory.create(new ClassPathResource("prompts/system/bookstore-assistant.md"), skills, "XYZ");
+        String prompt = SystemPromptFactory.create(new ClassPathResource("prompts/system/bookstore-assistant.md"), skills);
         assertThat(prompt).contains("retornado por uma tool", "no momento você não pode", "ajudar com o que foi solicitado");
     }
 
     @Test
     void shouldFailWhenTemplateIsMissing() {
-        assertThatThrownBy(() -> SystemPromptFactory.create(new ClassPathResource("missing.md"), skills, "XYZ"))
+        assertThatThrownBy(() -> SystemPromptFactory.create(new ClassPathResource("missing.md"), skills))
                 .isInstanceOf(UncheckedIOException.class);
     }
 }

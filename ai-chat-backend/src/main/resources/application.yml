@@ -22,7 +22,6 @@ bookstore:
   guardrails:
     enabled: true
     max-input-chars: 2000
-    canary-token: ${GUARDRAIL_CANARY:BKS-7f3a9c2e-canary}
     blocked-terms: []
 
 management:

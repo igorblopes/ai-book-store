@@ -11,16 +11,13 @@ import org.springframework.core.io.Resource;
 
 public final class SystemPromptFactory {
 
-    static final String CANARY_PLACEHOLDER = "CANARY_TOKEN";
     static final String SKILLS_PLACEHOLDER = "SKILLS_CATALOG";
 
     private SystemPromptFactory() {
     }
 
-    public static String create(Resource template, List<Skill> skills, String canaryToken) {
-        return read(template)
-                .replace(CANARY_PLACEHOLDER, canaryToken)
-                .replace(SKILLS_PLACEHOLDER, skillsCatalog(skills));
+    public static String create(Resource template, List<Skill> skills) {
+        return read(template).replace(SKILLS_PLACEHOLDER, skillsCatalog(skills));
     }
 
     static String skillsCatalog(List<Skill> skills) {

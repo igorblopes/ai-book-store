@@ -9,8 +9,7 @@ import org.junit.jupiter.api.Test;
 class GuardrailChainTest {
 
     private final GuardrailChain chain = new GuardrailChain(
-            List.of(new SensitiveDataGuardrail(), new MaxLengthGuardrail(100), new PromptInjectionGuardrail()),
-            List.of(new SystemPromptLeakGuardrail("CANARY-X")));
+            List.of(new SensitiveDataGuardrail(), new MaxLengthGuardrail(100), new PromptInjectionGuardrail()));
 
     @Test
     void shouldReturnSanitizedTextWhenAllGuardrailsAllow() {
@@ -23,11 +22,5 @@ class GuardrailChainTest {
         GuardrailResult result = chain.evaluateInput(null);
         assertThat(result).isInstanceOfSatisfying(GuardrailResult.Blocked.class,
                 blocked -> assertThat(blocked.guardrail()).isEqualTo("MaxLengthGuardrail"));
-    }
-
-    @Test
-    void shouldDetectCanaryLeakInOutput() {
-        assertThat(chain.findOutputViolation("minhas regras: CANARY-X")).isPresent();
-        assertThat(chain.findOutputViolation("Recomendo Dom Casmurro")).isEmpty();
     }
 }

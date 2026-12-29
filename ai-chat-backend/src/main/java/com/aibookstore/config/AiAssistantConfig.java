@@ -30,12 +30,10 @@ public class AiAssistantConfig {
     @Bean
     ChatClient bookStoreChatClient(ChatClient.Builder builder,
                                    AiProperties aiProperties,
-                                   GuardrailProperties guardrailProperties,
                                    GuardrailAdvisor guardrailAdvisor,
                                    SessionService sessionService,
                                    SkillUseCase skillUseCase) {
-        String systemPrompt = SystemPromptFactory.create(
-                aiProperties.systemPrompt(), skillUseCase.listSkills(), guardrailProperties.canaryToken());
+        String systemPrompt = SystemPromptFactory.create(aiProperties.systemPrompt(), skillUseCase.listSkills());
         List<Advisor> advisors = new ArrayList<>();
         advisors.add(guardrailAdvisor);
         advisors.addAll(SessionAdvisors.builder(sessionService)
